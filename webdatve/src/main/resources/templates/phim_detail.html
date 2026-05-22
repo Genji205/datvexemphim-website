@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Chi tiết phim</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+<main>
+
+<div class="movie-detail">
+
+    <div class="detail-wrapper">
+
+        <!-- POSTER -->
+        <div class="poster">
+            <img th:src="@{'/images/' + ${phim.poster}}">
+        </div>
+
+        <!-- INFO -->
+        <div class="info">
+
+            <h1 th:text="${phim.tenphim}"></h1>
+            <div class="movie-status" th:text="${movieStatus == 'SAP_CHIEU'} ? 'SẮP CHIẾU' : 'ĐANG CHIẾU'"></div>
+
+            <!-- TAG -->
+            <div class="tags">
+                <span class="tag age">16+</span>
+                <span class="tag"> <span th:text="${phim.thoiluong}"></span> Phút</span>
+                <span class="tag">Khởi chiếu: <span th:text="${#temporals.format(phim.ngaykhoichieu, 'dd/MM/yyyy')}"></span></span>
+                <span class="tag">IMAX 2D</span>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <p class="desc" th:text="${phim.mota}"></p>
+
+            <hr>
+
+            <!-- SHOWTIME -->
+            <h3 class="showtime-title">LỊCH CHIẾU</h3>
+
+            <div th:if="${movieStatus == 'SAP_CHIEU'}" class="no-showtimes">
+                Phim sắp ra mắt, vui lòng đợi...
+            </div>
+
+            <div th:if="${movieStatus != 'SAP_CHIEU' and (suats == null || suats.isEmpty())}" class="no-showtimes">
+                Hiện tại chưa có lịch chiếu. Vui lòng quay lại sau.
+            </div>
+
+            <div class="showtimes-grid" th:if="${movieStatus != 'SAP_CHIEU' and suats != null && !suats.isEmpty()}">
+                <div class="time-card"
+                     th:each="s : ${suats}"
+                     th:classappend="${s.soldOut} ? ' is-sold-out' : ''"
+                     th:attr="data-id=${s.masuat}">
+
+                    <div class="time-hour"
+                         th:text="${#temporals.format(s.thoigianChieu, 'dd/MM/yyyy HH:mm')}">10:00</div>
+
+                    <div class="time-info">
+                        <span th:text="${s.phong.tenphong}"></span>
+                        -
+                        <span th:text="${s.phong.loaiphong}"></span>
+                    </div>
+
+                    <div th:if="${s.soldOut}" class="sold-out-status">HẾT VÉ</div>
+                </div>
+            </div>
+            <!-- BOOK -->
+            <div class="booking-box" th:if="${movieStatus != 'SAP_CHIEU' and suats != null && !suats.isEmpty()}">
+
+                <!-- lưu suất -->
+                <input type="hidden" id="selectedSuat">
+
+                <button class="btn-primary" onclick="openModal()">
+                    CHỌN GHẾ NGỒI
+                </button>
+
+                <!-- MODAL -->
+                <div id="seatModal" class="modal">
+                    <div class="modal-content">
+
+                        <span class="close" onclick="closeModal()">×</span>
+
+                        <h2>CHỌN GHẾ</h2>
+
+                        <div class="screen">MÀN HÌNH</div>
+
+                        <div class="seats" id="seatContainer"></div>
+
+                        <div class="legend">
+                            <span><div class="seat"></div> Trống</span>
+                            <span><div class="seat selected"></div> Đang chọn</span>
+                            <span><div class="seat occupied"></div> Đã chọn</span>
+                        </div>
+
+                        <div class="seat-footer">
+                            Ghế đã chọn:
+                            <span id="selectedSeats">Chưa chọn</span> |
+                            Số vé:
+                            <span id="seatCount">0</span>
+
+                            <button id="confirmBtn" class="btn-primary" disabled>
+                                XÁC NHẬN
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="/booking.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Đăng ký</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:fragment="register">
+
+    <div id="registerModal" class="modal-overlay">
+
+        <div class="modal-content register-box">
+            <button class="close-btn" onclick="window.location.href='/'">&times;</button>
+
+            <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
+            <p class="subtitle">Tạo tài khoản để đặt vé nhanh hơn</p>
+
+            <form method="post" action="/register">
+
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input name="tenkh" placeholder="Nhập họ tên">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input name="email" placeholder="Nhập email">
+                    </div>
+
+                    <div class="form-group">
+                        <label>SĐT</label>
+                        <input name="sodt" placeholder="Nhập số điện thoại">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="matkhau" placeholder="Nhập mật khẩu">
+                </div>
+
+                <button type="submit" class="btn-primary full">ĐĂNG KÝ</button>
+
+                <p class="register">
+                    Đã có tài khoản?
+                    <a href="/login">Đăng nhập</a>
+                </p>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>

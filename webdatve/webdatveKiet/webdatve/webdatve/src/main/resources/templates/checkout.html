@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thanh toan</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+
+    <div class="checkout-wrapper">
+
+        <h2>Xac nhan don hang</h2>
+
+        <div class="checkout-box">
+
+            <form action="/checkout/submit" method="post" class="checkout-form">
+
+                <div>
+                    <div th:if="${param.error}" class="checkout-alert">
+                        Vui long nhap day du ho va ten va so dien thoai truoc khi thanh toan.
+                    </div>
+
+                    <div class="field">
+                        <label>Ho va ten</label>
+                        <input type="text" name="fullname"
+                               th:value="${user != null ? user.tenkh : ''}"
+                               required
+                               maxlength="100"
+                               data-label="Ho va ten"
+                               th:readonly="${user != null}">
+                    </div>
+
+                    <div class="row">
+
+                        <div class="field">
+                            <label>Email</label>
+                            <input type="email" name="email"
+                                   th:value="${user != null ? user.email : ''}"
+                                   th:readonly="${user != null}">
+                        </div>
+
+                        <div class="field">
+                            <label>So dien thoai</label>
+                            <input type="text" name="phone"
+                                   required
+                                   maxlength="20"
+                                   data-label="So dien thoai"
+                                   th:value="${user != null ? user.sodt : ''}">
+                        </div>
+
+                    </div>
+
+                    <h3>Phuong thuc thanh toan</h3>
+
+                    <div class="payment-method">
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="COD" checked>
+                            <span>Thanh toan tien mat</span>
+                        </label>
+
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="BANK">
+                            <span>Chuyen khoan</span>
+                        </label>
+                    </div>
+
+                    <div id="bankTransferBox" class="bank-transfer-box hidden">
+                        <h4>Quet ma QR de chuyen khoan</h4>
+                        <img class="bank-qr"
+                             th:src="'https://img.vietqr.io/image/MB-970422-compact2.png?amount=' + ${total} + '&addInfo=THANH%20TOAN%20VE%20XEM%20PHIM&accountName=WEBDATVE'"
+                             alt="QR chuyen khoan">
+                        <p class="bank-note">Ngan hang: MB Bank</p>
+                        <p class="bank-note">So tai khoan: 970422</p>
+                        <p class="bank-note">Noi dung: THANH TOAN VE XEM PHIM</p>
+                        <p class="bank-amount">
+                            Vui long chuyen khoan dung so tien
+                            <strong th:text="${#numbers.formatInteger(total,0,'POINT')} + ' d'"></strong>
+                        </p>
+
+                        <div id="bankProcessingState" class="bank-status bank-status-processing hidden">
+                            <strong>Dang xu ly thanh toan chuyen khoan...</strong>
+                            <span id="bankCountdownText">Vui long doi 3 giay.</span>
+                        </div>
+
+                        <div id="bankSuccessState" class="bank-status bank-status-success hidden">
+                            <strong>Thanh toan thanh cong!</strong>
+                            <span>Dang quay ve trang chu...</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary" id="submitCheckoutBtn">
+                            Xac nhan thanh toan
+                        </button>
+
+                        <a href="/cart" class="btn-outline">
+                            Quay lai gio hang
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="checkout-summary">
+
+                <h3>Chi tiet don hang</h3>
+
+                <div th:each="it : ${cart}" class="summary-item">
+
+                    <img th:src="${it.poster}" class="summary-poster" alt="Poster">
+
+                    <div class="summary-content">
+                        <p class="summary-title" th:text="${it.movieTitle}"></p>
+                        <div class="summary-meta">
+                            <p th:text="'Ghe: ' + ${#strings.listJoin(it.seats, ', ')}"></p>
+                            <p th:text="'Rap: ' + ${it.cinema} + ' - ' + ${it.room}"></p>
+                            <p th:text="'Suat chieu: ' + ${it.time}"></p>
+                        </div>
+                    </div>
+
+                    <div class="summary-price" th:text="${#numbers.formatInteger(it.total,0,'POINT')} + ' d'"></div>
+
+                </div>
+
+                <hr>
+
+                <div class="summary-total">
+                    <span>Tong</span>
+                    <strong th:text="${#numbers.formatInteger(total,0,'POINT')} + ' d'"></strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    const checkoutForm = document.querySelector('.checkout-form');
+    const bankTransferBox = document.getElementById('bankTransferBox');
+    const paymentOptions = document.querySelectorAll('input[name="pay"]');
+    const bankProcessingState = document.getElementById('bankProcessingState');
+    const bankSuccessState = document.getElementById('bankSuccessState');
+    const bankCountdownText = document.getElementById('bankCountdownText');
+    const submitCheckoutBtn = document.getElementById('submitCheckoutBtn');
+    const requiredFields = checkoutForm.querySelectorAll('input[name="fullname"], input[name="phone"]');
+    let countdownInterval;
+
+    function toggleBankTransfer() {
+        const selectedPayment = document.querySelector('input[name="pay"]:checked');
+        const isBankTransfer = selectedPayment && selectedPayment.value === 'BANK';
+        bankTransferBox.classList.add('hidden');
+        bankProcessingState.classList.add('hidden');
+        bankSuccessState.classList.add('hidden');
+        submitCheckoutBtn.disabled = false;
+        submitCheckoutBtn.textContent = 'Xac nhan thanh toan';
+        clearInterval(countdownInterval);
+
+        if (!isBankTransfer) {
+            bankTransferBox.classList.add('hidden');
+        }
+    }
+
+    paymentOptions.forEach((option) => {
+        option.addEventListener('change', toggleBankTransfer);
+    });
+
+    toggleBankTransfer();
+
+    requiredFields.forEach((field) => {
+        field.addEventListener('input', () => {
+            if (field.value.trim()) {
+                field.setCustomValidity('');
+            }
+        });
+    });
+
+    function validateCheckoutFields() {
+        for (const field of requiredFields) {
+            if (!field.value.trim()) {
+                field.setCustomValidity(field.dataset.label + ' khong duoc de trong.');
+                field.reportValidity();
+                return false;
+            }
+            field.setCustomValidity('');
+        }
+        return true;
+    }
+
+    checkoutForm.addEventListener('submit', function (event) {
+        if (!validateCheckoutFields()) {
+            event.preventDefault();
+            return;
+        }
+
+        const selectedPayment = document.querySelector('input[name="pay"]:checked');
+
+        if (!selectedPayment || selectedPayment.value !== 'BANK') {
+            return;
+        }
+
+        event.preventDefault();
+        bankTransferBox.classList.remove('hidden');
+        submitCheckoutBtn.disabled = true;
+        bankProcessingState.classList.remove('hidden');
+        bankSuccessState.classList.add('hidden');
+
+        let secondsLeft = 3;
+        bankCountdownText.textContent = 'Vui long doi ' + secondsLeft + ' giay.';
+
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+            secondsLeft--;
+            if (secondsLeft > 0) {
+                bankCountdownText.textContent = 'Vui long doi ' + secondsLeft + ' giay.';
+            }
+        }, 1000);
+
+        setTimeout(() => {
+            clearInterval(countdownInterval);
+            bankProcessingState.classList.add('hidden');
+            bankSuccessState.classList.remove('hidden');
+
+            setTimeout(() => {
+                checkoutForm.submit();
+            }, 800);
+        }, 3000);
+    });
+</script>
+
+</body>
+</html>

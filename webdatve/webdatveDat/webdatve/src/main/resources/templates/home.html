@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Cinema</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<!-- SLIDER -->
+<div class="slider">
+    <div class="slider-track" id="sliderTrack">
+        <img th:each="img : ${sliderImages}" th:src="${img}"/>
+    </div>
+
+    <button class="btn-nav prev" onclick="prevSlide()">❮</button>
+    <button class="btn-nav next" onclick="nextSlide()">❯</button>
+</div>
+
+<script th:inline="javascript">
+    let totalSlides = [[${sliderImages.size()}]];
+</script>
+<script src="/slider.js"></script>
+
+<!-- CONTENT -->
+<div class="content">
+
+    <div class="section-header">
+        <div class="header-line"></div>
+        <h2>PHIM NỔI BẬT</h2>
+        <div class="header-line"></div>
+    </div>
+
+    <div class="product-list">
+        <div th:each="p : ${featured}">
+            <div th:replace="~{fragments/product :: product(${p}, 'normal')}"></div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

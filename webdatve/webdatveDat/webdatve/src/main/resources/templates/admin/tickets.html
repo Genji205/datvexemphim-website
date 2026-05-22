@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý vé</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div class="admin-container">
+
+    <div class="admin-header">
+        <a href="/admin" class="back-btn">←</a>
+        <h1>🎟 QUẢN LÝ VÉ</h1>
+    </div>
+
+    <table class="admin-table">
+
+        <tr>
+            <th>ID</th>
+            <th>Khách hàng</th>
+            <th>Phim</th>
+            <th>Ghế</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Ngày đặt</th>
+            <th>Action</th>
+        </tr>
+
+        <tr th:each="v : ${list}">
+            <td th:text="${v[0]}"></td>
+            <td th:text="${v[1]}"></td>
+            <td th:text="${v[2]}"></td>
+
+            <!-- Ghế -->
+            <td th:text="${#strings.replace(v[3], ',', ', ')}"></td>
+
+            <!-- Tiền -->
+            <td th:text="${#numbers.formatInteger(v[4],0,'POINT')} + ' đ'"></td>
+
+            <!-- Trạng thái -->
+            <td>
+            <span th:class="'status ' + ${v[5]}"
+                  th:text="${v[5]}"></span>
+            </td>
+
+            <!-- Ngày -->
+            <td th:text="${#temporals.format(v[6], 'dd/MM/yyyy HH:mm')}"></td>
+
+            <!-- Action -->
+            <td>
+                <a th:if="${v[5] != 'CANCELLED'}"
+                   th:href="@{'/admin/tickets/cancel/' + ${v[0]}}"
+                   onclick="return confirm('Hủy vé này?')"
+                   class="btn-delete">
+                    Hủy
+                </a>
+            </td>
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

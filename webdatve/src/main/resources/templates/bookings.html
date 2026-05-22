@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thanh toán thành công</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .success-wrapper {
+            max-width: 700px;
+            margin: 60px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        /* Icon check */
+        .success-icon {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 36px; color: #fff;
+            box-shadow: 0 10px 30px rgba(34,197,94,0.3);
+            animation: bounceIn 0.5s ease;
+        }
+        @keyframes bounceIn {
+            0%   { transform: scale(0); }
+            60%  { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .success-badge {
+            display: inline-block;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .success-wrapper h2 {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .success-wrapper .desc {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Invoice Card */
+        .invoice-card {
+            background: #13131f;
+            border: 1px solid #2a2a3d;
+            border-radius: 18px;
+            padding: 30px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .invoice-header .label { color: #888; font-size: 13px; }
+        .invoice-header .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .invoice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .invoice-cell {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3d;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .invoice-cell .cell-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .invoice-cell .cell-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .invoice-cell .cell-value.status {
+            display: inline-block;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .invoice-cell .cell-value.price {
+            color: #e50914;
+        }
+
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+        .btn-pdf {
+            background: #e50914;
+            color: #fff;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-pdf:hover {
+            background: #b00710;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(229,9,20,0.4);
+        }
+        .btn-home {
+            background: transparent;
+            border: 1px solid #555;
+            color: #ccc;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-home:hover {
+            border-color: #e50914;
+            color: #fff;
+        }
+
+        @media (max-width: 600px) {
+            .invoice-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+    <div class="success-wrapper">
+
+        <!-- Icon -->
+        <div class="success-icon">✓</div>
+
+        <div class="success-badge">GIAO DỊCH ĐÃ GHI NHẬN</div>
+
+        <h2>Thanh toan thanh cong</h2>
+        <p class="desc">
+            Ve cua ban da duoc tao thanh cong. Ban co the tai hoa don PDF ngay bay
+            gio hoac quay ve trang chu de tiep tuc dat ve.
+        </p>
+
+        <!-- Invoice -->
+        <div class="invoice-card">
+
+            <div class="invoice-header">
+                <span class="label">Ma hoa don</span>
+                <span class="value">#<span th:text="${hoadon.mahd}"></span></span>
+            </div>
+
+            <div class="invoice-grid">
+
+                <div class="invoice-cell">
+                    <div class="cell-label">TRANG THAI</div>
+                    <div class="cell-value">
+                        <span class="status" th:text="${hoadon.trangthai == 'SUCCESS' ? 'Da thanh toan' : 'Cho thanh toan'}"></span>
+                    </div>
+                </div>
+
+                <div class="invoice-cell">
+                    <div class="cell-label">KHACH HANG</div>
+                    <div class="cell-value" th:text="${hoadon.tenkh}"></div>
+                </div>
+
+                <div class="invoice-cell">
+                    <div class="cell-label">TONG TIEN</div>
+                    <div class="cell-value price" th:text="${#numbers.formatInteger(hoadon.tongtien,0,'POINT')} + ' d'"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="action-buttons">
+            <a th:href="@{/checkout/pdf/{id}(id=${hoadon.mahd})}" class="btn-pdf">
+                Tai hoa don PDF
+            </a>
+            <a href="/" class="btn-home">Ve trang chu</a>
+        </div>
+
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

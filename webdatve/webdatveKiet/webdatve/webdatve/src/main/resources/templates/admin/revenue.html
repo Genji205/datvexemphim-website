@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Quản lý doanh thu</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="admin-container">
+
+  <!-- HEADER -->
+  <div class="admin-header">
+    <a href="/admin" class="back-btn">←</a>
+    <h1>💰 QUẢN LÝ DOANH THU</h1>
+  </div>
+
+  <!-- 📅 LỌC NGÀY -->
+  <form method="get" class="admin-filter">
+
+    <input type="date" name="date" th:value="${selectedDate}">
+
+    <select name="status">
+      <option value="">Tất cả trạng thái</option>
+      <option value="SUCCESS" th:selected="${selectedStatus == 'SUCCESS'}">SUCCESS</option>
+      <option value="PENDING" th:selected="${selectedStatus == 'PENDING'}">PENDING</option>
+      <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">CANCELLED</option>
+    </select>
+
+    <button class="btn-outline">Lọc</button>
+
+  </form>
+
+
+  <!-- 💰 TỔNG -->
+  <div class="revenue-box">
+    Tổng doanh thu:
+    <span th:text="${#numbers.formatInteger(total,0,'POINT')} + ' đ'"></span>
+
+    <small th:if="${selectedStatus != null && selectedStatus != 'SUCCESS'}"
+           style="color: gray;">
+      (Chỉ tính vé đã thanh toán)
+    </small>
+  </div>
+
+  <!-- 📊 BẢNG -->
+  <table class="admin-table">
+
+    <tr>
+      <th>ID</th>
+      <th>Khách</th>
+      <th>Phim</th>
+      <th>Tiền</th>
+      <th>Trạng thái</th>
+      <th>Ngày</th>
+    </tr>
+
+    <tr th:each="b : ${list}">
+      <td th:text="${b[0]}"></td>
+      <td th:text="${b[1]}"></td>
+      <td th:text="${b[2]}"></td>
+
+      <td th:text="${#numbers.formatInteger(b[3],0,'POINT')} + ' đ'"></td>
+
+      <td>
+                <span th:class="'status ' + ${b[4]}"
+                      th:text="${b[4]}"></span>
+      </td>
+
+      <td th:text="${#temporals.format(b[5], 'dd/MM/yyyy HH:mm')}"></td>
+    </tr>
+
+  </table>
+
+</div>
+
+</body>
+</html>

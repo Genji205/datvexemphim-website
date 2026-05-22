@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thanh toan thanh cong</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+    <section class="checkout-success-page">
+        <div class="checkout-success-card">
+            <div class="checkout-success-top">
+                <div class="checkout-success-icon">✓</div>
+                <div class="success-badge">GIAO DICH DA GHI NHAN</div>
+                <h1>Thanh toan thanh cong</h1>
+                <p class="checkout-success-text">
+                    Ve cua ban da duoc tao thanh cong. Ban co the tai hoa don PDF ngay bay gio
+                    hoac quay ve trang chu de tiep tuc dat ve.
+                </p>
+            </div>
+
+            <div class="checkout-success-ticket">
+                <div class="ticket-code">
+                    <span>Ma hoa don</span>
+                    <strong th:text="'#' + ${invoiceId}"></strong>
+                </div>
+                <div class="ticket-divider"></div>
+                <div class="checkout-success-summary">
+                    <div class="summary-card">
+                        <span>Trang thai</span>
+                        <strong class="status-pill"
+                                th:classappend="${hoaDon.trangthai == 'SUCCESS'} ? ' status-success' : (${hoaDon.trangthai == 'PENDING'} ? ' status-pending' : ' status-cancelled')"
+                                th:text="${hoaDon.trangthai == 'SUCCESS'} ? 'Da thanh toan' : (${hoaDon.trangthai == 'PENDING'} ? 'Cho thanh toan' : 'Da huy')"></strong>
+                    </div>
+                    <div class="summary-card">
+                        <span>Khach hang</span>
+                        <strong th:text="${hoaDon.tenkh}"></strong>
+                    </div>
+                    <div class="summary-card">
+                        <span>Tong tien</span>
+                        <strong th:text="${#numbers.formatInteger(hoaDon.tongtien,0,'POINT')} + ' d'"></strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-success-actions">
+                <a th:href="@{/file/invoice/{id}.pdf(id=${invoiceId},t=${#dates.format(#dates.createNow(),'yyyyMMddHHmmss')})}" download class="btn-primary success-action-primary">Tai hoa don PDF</a>
+                <a href="/" class="btn-outline success-action-secondary">Ve trang chu</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

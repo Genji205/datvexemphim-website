@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý người dùng</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div class="admin-container">
+
+    <!-- HEADER -->
+    <div class="admin-header">
+        <a href="/admin" class="back-btn">←</a>
+        <h1>👤 QUẢN LÝ NGƯỜI DÙNG</h1>
+    </div>
+
+    <!-- 🔍 SEARCH + FILTER (PHẢI ĐỂ NGOÀI TABLE) -->
+    <form method="get" class="admin-filter">
+
+        <input type="text" name="keyword" placeholder="Tìm tên..."/>
+
+        <select name="role">
+            <option value="">Tất cả role</option>
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+
+        <button class="btn-outline">Tìm</button>
+
+    </form>
+
+    <!-- TABLE -->
+    <table class="admin-table">
+
+        <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Địa chỉ</th>
+            <th>Role</th>
+            <th>Trạng thái</th>
+            <th>Action</th>
+        </tr>
+
+        <tr th:each="u : ${list}">
+            <td th:text="${u.makh}"></td>
+            <td th:text="${u.tenkh}"></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.sodt}"></td>
+            <td th:text="${u.diachi}"></td>
+
+            <!-- ROLE -->
+            <td>
+                <span th:class="'role ' + ${u.role}"
+                      th:text="${u.role}"></span>
+            </td>
+
+            <!-- STATUS -->
+            <td>
+                <span th:class="'status ' + ${u.trangthai}"
+                      th:text="${u.trangthai}"></span>
+            </td>
+
+            <!-- ACTION -->
+            <td>
+
+                <!-- Đổi quyền -->
+                <a th:href="@{'/admin/users/role/' + ${u.makh}}"
+                   class="btn-outline">
+                    Role
+                </a>
+
+                <!-- Khóa -->
+                <a th:if="${u.trangthai == 'ACTIVE'}"
+                   th:href="@{'/admin/users/lock/' + ${u.makh}}"
+                   class="btn-warning">
+                    Khóa
+                </a>
+
+                <!-- Mở -->
+                <a th:if="${u.trangthai == 'LOCKED'}"
+                   th:href="@{'/admin/users/unlock/' + ${u.makh}}"
+                   class="btn-primary">
+                    Mở
+                </a>
+
+                <!-- Xóa -->
+                <a th:href="@{'/admin/users/delete/' + ${u.makh}}"
+                   onclick="return confirm('Xóa user này?')"
+                   class="btn-delete">
+                    Xóa
+                </a>
+
+            </td>
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

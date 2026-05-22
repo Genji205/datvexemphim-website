@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lịch sử đặt vé</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<section class="bookings-page">
+    <div class="bookings-container">
+
+        <h2>LỊCH SỬ ĐẶT VÉ</h2>
+
+        <!-- EMPTY -->
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-bookings">
+            <p>Bạn chưa có đơn đặt vé nào.</p>
+            <a href="/movies" class="btn-outline">XEM PHIM ĐANG CHIẾU</a>
+        </div>
+
+        <!-- LIST -->
+        <div th:unless="${#lists.isEmpty(bookings)}" class="bookings-list">
+
+            <div class="booking-item" th:each="b : ${bookings}">
+
+                <!-- HEADER -->
+                <div class="booking-header">
+                    <span class="booking-id">MÃ ĐƠN: #<span th:text="${b.id}"></span></span>
+                    <span class="booking-date" th:text="'Đặt lúc: ' + ${b.createdAt}"></span>
+                </div>
+
+                <!-- BODY -->
+                <div class="booking-body">
+
+                    <!-- POSTER -->
+                    <div class="poster-col">
+                        <img th:src="${b.poster}" />
+                    </div>
+
+                    <!-- INFO -->
+                    <div class="info-col">
+                        <h3 class="movie-title" th:text="${b.movieTitle}"></h3>
+
+                        <div class="details-grid">
+
+                            <div class="detail-item">
+                                <span class="label">Rạp / Phòng:</span>
+                                <span class="val" th:text="${b.cinema + ' - ' + b.room}"></span>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="label">Suất chiếu:</span>
+                                <span class="val highlight" th:text="${b.time}"></span>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="label">Ghế:</span>
+                                <span class="val seats"
+                                      th:text="${#strings.listJoin(b.seats, ', ')}"></span>
+                            </div>
+
+                            <div class="detail-item">
+                                <span class="label">Thanh toán:</span>
+                                <span class="val total"
+                                      th:text="${#numbers.formatInteger(b.total, 0, 'POINT')} + ' VNĐ'">
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="status-col">
+                        <div class="qr-placeholder">QR</div>
+                        <span class="status-badge success">ĐÃ THANH TOÁN</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

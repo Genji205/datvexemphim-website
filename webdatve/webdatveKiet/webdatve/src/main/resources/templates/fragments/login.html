@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <div class="login-box">
+
+        <button class="close-btn" onclick="window.location.href='/'">&times;</button>
+
+        <h2>ĐĂNG NHẬP</h2>
+        <p class="sub">Chào mừng bạn quay lại hệ thống rạp phim</p>
+
+        <form method="post" action="/login">
+
+            <div class="input-group">
+                <input name="email" required>
+                <label>Email</label>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" required>
+                <label>Mật khẩu</label>
+            </div>
+
+            <div class="options">
+                <label>
+                    <input type="checkbox"> Ghi nhớ
+                </label>
+                <a href="#">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-loginT">ĐĂNG NHẬP</button>
+
+            <div class="social">
+                <button type="button">Google</button>
+                <button type="button">Facebook</button>
+            </div>
+
+            <p class="register">
+                Chưa có tài khoản? <a href="/register">Đăng ký</a>
+            </p>
+
+            <p th:if="${error}" class="error" th:text="${error}"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

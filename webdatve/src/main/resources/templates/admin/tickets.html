@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý vé</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🎬</div>
+            <div>
+                <h2>Admin Panel</h2>
+                <span>Quản lý web đặt vé</span>
+            </div>
+        </div>
+
+        <nav class="dashboard-menu">
+            <a href="/admin" class="menu-card">
+                <span class="menu-icon">📊</span>
+                <span class="menu-title">Trang tổng quan</span>
+            </a>
+            <a href="/admin/movies" class="menu-card">
+                <span class="menu-icon">🎬</span>
+                <span class="menu-title">Quản lý phim</span>
+            </a>
+            <a href="/admin/tickets" class="menu-card active">
+                <span class="menu-icon">🎟</span>
+                <span class="menu-title">Quản lý vé</span>
+            </a>
+            <a href="/admin/users" class="menu-card">
+                <span class="menu-icon">👤</span>
+                <span class="menu-title">Quản lý người dùng</span>
+            </a>
+            <a href="/admin/revenue" class="menu-card">
+                <span class="menu-icon">🕒</span>
+                <span class="menu-title">Quản lý suất chiếu</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Đăng nhập với quyền:</p>
+            <div class="footer-admin">
+                <strong>ADMIN</strong>
+                <a href="/logout" class="btn-logout">Thoát</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="page-header">
+            <div>
+                <h1>🎟 Quản lý vé</h1>
+                <p class="page-description">Giám sát đơn vé, trạng thái và doanh thu qua bộ lọc thực tế.</p>
+            </div>
+        </div>
+
+        
+
+        <section class="page-panel stats-panel">
+            <div class="stats-card">
+                <div class="stats-label">Tổng vé</div>
+                <div class="stats-value" th:text="${totalTickets}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Doanh thu</div>
+                <div class="stats-value" th:text="${#numbers.formatInteger(totalRevenue,0,'POINT')} + ' đ'">0 đ</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Vé đã hủy</div>
+                <div class="stats-value" th:text="${cancelledTickets}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Vé thành công</div>
+                <div class="stats-value" th:text="${successTickets}">0</div>
+            </div>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Bộ lọc vé</div>
+            <form method="get" action="/admin/tickets" class="admin-filter">
+                <input type="text" name="search" class="search-input" placeholder="Mã vé / Khách hàng / Phim" th:value="${search}">
+                <select name="status">
+                    <option value="" th:selected="${status == ''}">Tất cả</option>
+                    <option value="SUCCESS" th:selected="${status == 'SUCCESS'}">Hoàn thành</option>
+                    <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ xử lý</option>
+                    <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Đã hủy</option>
+                </select>
+                <button type="submit" class="btn-active">Áp dụng</button>
+                <a href="/admin/tickets" class="btn-outline">Xóa lọc</a>
+            </form>
+        </section>
+
+
+        <section class="page-panel">
+            <div class="panel-title">Danh sách vé</div>
+            <div class="table-scroll">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Mã vé</th>
+                            <th>Khách hàng</th>
+                            <th>Phim</th>
+                            <th>Ghế</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đặt</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="v : ${list}">
+                            <td th:text="${v[0]}"></td>
+                            <td th:text="${v[1]}"></td>
+                            <td>
+                                <div th:text="${v[2]}"></div>
+                            </td>
+                            <td class="detail-text" th:text="${#strings.replace(v[3], ',', ', ')}"></td>
+                            <td th:text="${#numbers.formatInteger(v[4],0,'POINT')} + ' đ'"></td>
+                            <td>
+                                <span th:class="'status ' + ${v[5]}" th:text="${v[5]}"></span>
+                            </td>
+                            <td th:text="${#temporals.format(v[6], 'dd/MM/yyyy HH:mm')}"></td>
+                            <td>
+                                <a th:if="${v[5] != 'CANCELLED'}"
+                                   th:href="@{'/admin/tickets/cancel/' + ${v[0]}}"
+                                   onclick="return confirm('Hủy vé này?')"
+                                   class="btn-delete">
+                                    Hủy
+                                </a>
+                                <span th:if="${v[5] == 'CANCELLED'}" class="status CANCELLED">Đã hủy</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

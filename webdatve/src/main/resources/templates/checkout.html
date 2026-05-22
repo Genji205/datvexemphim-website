@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thanh toán</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .qr-section {
+            display: none;
+            margin-top: 20px;
+            background: #1a1a1a;
+            border: 1px dashed #444;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .qr-section.active { display: block; }
+        .qr-section h4 { margin-bottom: 14px; font-size: 16px; }
+        .qr-img-wrap {
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+        .qr-img-wrap img { width: 250px; height: 250px; }
+        .qr-info p { color: #ccc; font-size: 14px; margin: 4px 0; }
+        .qr-info strong { color: #fff; }
+
+        .checkout-summary .summary-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .checkout-summary .summary-item img {
+            border-radius: 6px;
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+        }
+        .checkout-summary .summary-item .item-info {
+            flex: 1;
+        }
+        .checkout-summary .summary-item .item-info p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .checkout-summary .summary-item .item-info p:first-child {
+            font-weight: bold;
+            color: #fff;
+            font-size: 15px;
+        }
+        .checkout-summary .summary-item .item-price {
+            color: #e50914;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+
+    <div class="checkout-wrapper">
+
+        <h2 style="text-align:center; margin-bottom:30px;">Xac nhan don hang</h2>
+
+        <div class="checkout-box">
+
+            <!-- 🔥 FORM -->
+            <form action="/checkout/submit" method="post" class="checkout-form">
+
+                <div>
+
+                    <div class="field">
+                        <label>Ho va ten</label>
+                        <input type="text" name="fullname" required
+                               th:value="${user != null ? user.tenkh : ''}"
+                               th:readonly="${user != null}"
+                               placeholder="Nhập họ và tên">
+                    </div>
+
+                    <div class="row">
+
+                        <div class="field">
+                            <label>Email</label>
+                            <input type="email" name="email" required
+                                   th:value="${user != null ? user.email : ''}"
+                                   th:readonly="${user != null}"
+                                   placeholder="example@gmail.com">
+                        </div>
+
+                        <div class="field">
+                            <label>So dien thoai</label>
+                            <input type="tel" name="phone" required
+                                   th:value="${user != null ? user.sodt : ''}"
+                                   pattern="0[0-9]{9}"
+                                   placeholder="0xxxxxxxxx">
+                        </div>
+
+                    </div>
+
+                    <h3>Phuong thuc thanh toan</h3>
+
+                    <div class="payment-method">
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="COD" checked
+                                   onchange="toggleQR()">
+                            <span>Thanh toan tien mat</span>
+                        </label>
+
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="BANK"
+                                   onchange="toggleQR()">
+                            <span>Chuyen khoan</span>
+                        </label>
+                    </div>
+
+                    <!-- 🏦 QR CHUYỂN KHOẢN -->
+                    <div class="qr-section" id="qrSection">
+                        <h4>Quet ma QR de chuyen khoan</h4>
+                        <div class="qr-img-wrap">
+                            <img th:src="'https://img.vietqr.io/image/MB-970422-compact2.png?amount=' + ${total} + '&addInfo=THANH%20TOAN%20VE%20XEM%20PHIM&accountName=WEBDATVE'"
+                                 alt="QR Code VietQR">
+                        </div>
+                        <div class="qr-info">
+                            <p>Ngan hang: <strong>MB Bank</strong></p>
+                            <p>So tai khoan: <strong>970422</strong></p>
+                            <p>Noi dung: <strong>THANH TOAN VE XEM PHIM</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary" id="btnSubmit">
+                            Xac nhan thanh toan
+                        </button>
+
+                        <a href="/cart" class="btn-outline">
+                            Quay lai gio hang
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <!-- RIGHT - CHI TIẾT ĐƠN HÀNG -->
+            <div class="checkout-summary">
+
+                <h3>Chi tiet don hang</h3>
+
+                <div th:each="it : ${cart}" class="summary-item">
+
+                    <img th:src="${it.poster}">
+
+                    <div class="item-info">
+                        <p th:text="${it.movieTitle}"></p>
+                        <p th:text="'Ghe: ' + ${#strings.listJoin(it.seats, ', ')}"></p>
+                        <p th:text="'Rap: ' + ${it.cinema} + ' - ' + ${it.room}"></p>
+                        <p th:text="'Suat chieu: ' + ${it.time}"></p>
+                    </div>
+
+                    <div class="item-price" th:text="${#numbers.formatInteger(it.total,0,'POINT')} + ' d'"></div>
+
+                </div>
+
+                <hr>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:20px; font-weight:bold;">
+                    <span>Tong</span>
+                    <span style="color:#e50914;" th:text="${#numbers.formatInteger(total,0,'POINT')} + ' d'"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    function toggleQR() {
+        const bank = document.querySelector('input[name="pay"][value="BANK"]');
+        const qr = document.getElementById('qrSection');
+        if (bank.checked) {
+            qr.classList.add('active');
+        } else {
+            qr.classList.remove('active');
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Phim</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main>
+    <div class="movie-hero">
+        <div class="hero-content">
+            <h1 th:text="${title}">DANH SÁCH PHIM</h1>
+            <div class="movie-filter">
+                <a th:href="@{/movies/dang-chieu}"
+                   th:class="${type == 'DANG_CHIEU'} ? 'btn-active' : 'btn-outline'">PHIM ĐANG CHIẾU</a>
+                <a th:href="@{/movies/sap-chieu}"
+                   th:class="${type == 'SAP_CHIEU'} ? 'btn-active' : 'btn-outline'">PHIM SẮP CHIẾU</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="movie-container">
+        <div class="product-list" style="display:grid;">
+            <div th:each="p : ${movies}">
+                <div th:replace="~{fragments/product :: product(${p}, 'normal')}"></div>
+            </div>
+        </div>
+
+        <div th:if="${movies == null || movies.isEmpty()}" style="text-align:center; padding: 50px;">
+            <p>Không tìm thấy phim nào phù hợp.</p>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

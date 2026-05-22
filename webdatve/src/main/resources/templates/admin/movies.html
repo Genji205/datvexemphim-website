@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý phim</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🎬</div>
+            <div>
+                <h2>Admin Panel</h2>
+                <span>Quản lý web đặt vé</span>
+            </div>
+        </div>
+
+        <nav class="dashboard-menu">
+            <a href="/admin" class="menu-card">
+                <span class="menu-icon">📊</span>
+                <span class="menu-title">Trang tổng quan</span>
+            </a>
+            <a href="/admin/movies" class="menu-card active">
+                <span class="menu-icon">🎬</span>
+                <span class="menu-title">Quản lý phim</span>
+            </a>
+            <a href="/admin/tickets" class="menu-card">
+                <span class="menu-icon">🎟</span>
+                <span class="menu-title">Quản lý vé</span>
+            </a>
+            <a href="/admin/users" class="menu-card">
+                <span class="menu-icon">👤</span>
+                <span class="menu-title">Quản lý người dùng</span>
+            </a>
+            <a href="/admin/revenue" class="menu-card">
+                <span class="menu-icon">🕒</span>
+                <span class="menu-title">Quản lý suất chiếu</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Đăng nhập với quyền:</p>
+            <div class="footer-admin">
+                <strong>ADMIN</strong>
+                <a href="/logout" class="btn-logout">Thoát</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="page-header">
+            <div>
+                <h1>🎬 Quản lý phim</h1>
+                <p class="page-description">Thêm, chỉnh sửa và quản lý danh sách phim đang chiếu.</p>
+            </div>
+        </div>
+
+        <section class="page-panel stats-panel">
+            <div class="stats-card">
+                <div class="stats-label">Tổng phim</div>
+                <div class="stats-value" th:text="${totalMovies}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Đang chiếu</div>
+                <div class="stats-value" th:text="${showingMovies}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Sắp chiếu</div>
+                <div class="stats-value" th:text="${upcomingMovies}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Kết quả hiện tại</div>
+                <div class="stats-value" th:text="${list.size()}">0</div>
+            </div>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Thông tin phim</div>
+            <div class="movie-editor-grid">
+                <form th:action="@{/admin/movies/add}" method="post" class="admin-form">
+                    <input type="hidden" name="maphim" th:value="${phim.maphim}">
+
+                    <div class="form-group">
+                        <label for="tenphim">Tên phim</label>
+                        <input id="tenphim" name="tenphim" placeholder="Nhập tên phim" th:value="${phim.tenphim}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maloai">Thể loại</label>
+                        <select id="maloai" name="maloai" required>
+                            <option value="">-- Chọn thể loại --</option>
+                            <option value="1" th:selected="${phim.maloai == 1}">Hành động</option>
+                            <option value="2" th:selected="${phim.maloai == 2}">Tình cảm</option>
+                            <option value="3" th:selected="${phim.maloai == 3}">Khoa Học Viễn Tưởng</option>
+                            <option value="4" th:selected="${phim.maloai == 4}">Kinh dị</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="poster">Poster / Ảnh bìa</label>
+                        <input id="poster" name="poster" placeholder="URL poster" th:value="${phim.poster}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thoiluong">Thời lượng (phút)</label>
+                        <input id="thoiluong" name="thoiluong" type="number" min="0" th:value="${phim.thoiluong}" required placeholder="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="daodien">Đạo diễn</label>
+                        <input id="daodien" name="daodien" placeholder="Tên đạo diễn" th:value="${phim.daodien}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="trangthai">Trạng thái chiếu</label>
+                        <select id="trangthai" name="trangthai">
+                            <option value="true" th:selected="${phim.trangthai == true}">Đang chiếu</option>
+                            <option value="false" th:selected="${phim.trangthai == false}">Sắp chiếu</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label for="mota">Mô tả</label>
+                        <textarea id="mota" name="mota" rows="4" placeholder="Mô tả ngắn về phim" th:text="${phim.mota}"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn-primary" th:text="${phim.maphim > 0} ? 'Cập nhật phim' : 'Thêm phim'">Lưu phim</button>
+                    </div>
+                </form>
+
+                <div class="movie-preview-panel">
+                    <div class="preview-card">
+                        <div class="preview-header">
+                            <h3>Xem trước phim</h3>
+                            <span class="badge" th:text="${phim.trangthai} ? 'Đang chiếu' : 'Sắp chiếu'"></span>
+                        </div>
+                        <img id="moviePreviewImage" class="preview-image"
+                             th:src="${phim.poster != null and phim.poster != '' ? (phim.poster.startsWith('http') ? phim.poster : (phim.poster.startsWith('/') ? phim.poster : '/images/' + phim.poster)) : ''}"
+                             alt="Poster phim">
+                        <div class="preview-content">
+                            <h4 th:text="${phim.tenphim ?: 'Chưa có tên phim'}"></h4>
+                            <p th:text="${phim.daodien ?: 'Đạo diễn chưa nhập'}"></p>
+                            <div class="preview-meta">
+                                <span th:text="${phim.thoiluong > 0 ? phim.thoiluong + ' phút' : 'Thời lượng chưa có'}"></span>
+                                <span th:switch="${phim.maloai}">
+                                    <span th:case="1">Hành động</span>
+                                    <span th:case="2">Tình cảm</span>
+                                    <span th:case="3">Khoa Học Viễn Tưởng</span>
+                                    <span th:case="4">Kinh dị</span>
+                                    <span th:case="*">Khác</span>
+                                </span>
+                            </div>
+                            <p class="preview-description" th:text="${phim.mota ?: 'Mô tả phim sẽ hiển thị ở đây.'}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Danh sách phim</div>
+            <div class="movie-action-bar">
+                    <form method="get" class="admin-filter">
+                        <input type="text" name="search" class="search-input" placeholder="Tìm phim theo tên..." th:value="${search}">
+                        <select name="status">
+                            <option value="" th:selected="${status == ''}">Tất cả trạng thái</option>
+                            <option value="true" th:selected="${status == 'true'}">Đang chiếu</option>
+                            <option value="false" th:selected="${status == 'false'}">Sắp chiếu</option>
+                        </select>
+                        <button type="submit" class="btn-outline">Lọc</button>
+                        <a href="/admin/movies" class="btn-outline">Xóa lọc</a>
+                    </form>
+                    <span class="movie-count">Tìm thấy <strong th:text="${list.size()}"></strong> phim</span>
+                </div>
+            <div class="movie-card-grid">
+                <div th:each="p : ${list}" class="movie-card">
+                    <img th:src="${p.poster != null and p.poster != '' ? (p.poster.startsWith('http') ? p.poster : (p.poster.startsWith('/') ? p.poster : '/images/' + p.poster)) : '/images/avatar3.jpg'}" alt="Poster phim">
+                    <div class="movie-card-content">
+                        <div class="movie-card-title-row">
+                            <h3 class="movie-card-title" th:text="${p.tenphim}"></h3>
+                            <span class="badge" th:classappend="${p.trangthai} ? ' status-active' : ' status-upcoming'" th:text="${p.trangthai} ? 'Đang chiếu' : 'Sắp chiếu'"></span>
+                        </div>
+                        <p class="movie-card-description" th:text="${p.mota ?: 'Không có mô tả'}"></p>
+                        <div class="movie-card-meta">
+                            <span class="badge">Thời lượng: <span th:text="${p.thoiluong} + ' phút'"></span></span>
+                            <span class="badge">Thể loại:
+                                <span th:switch="${p.maloai}">
+                                    <span th:case="1">Hành động</span>
+                                    <span th:case="2">Tình cảm</span>
+                                    <span th:case="3">Khoa Học Viễn Tưởng</span>
+                                    <span th:case="4">Kinh dị</span>
+                                    <span th:case="*">Khác</span>
+                                </span>
+                            </span>
+                        </div>
+                        <div class="movie-card-actions">
+                            <a th:href="@{'/admin/movies/edit/' + ${p.maphim}}" class="btn-outline">Sửa</a>
+                            <a th:href="@{'/admin/movies/delete/' + ${p.maphim}}" class="btn-delete">Xóa</a>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${list.size() == 0}" class="empty-row">Không tìm thấy phim nào.</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const posterInput = document.getElementById('poster');
+        const previewImage = document.getElementById('moviePreviewImage');
+
+        if (!posterInput || !previewImage) return;
+
+        posterInput.addEventListener('input', function() {
+            const url = posterInput.value && posterInput.value.trim();
+            previewImage.src = url;
+        });
+    });
+</script>
+
+</body>
+</html>

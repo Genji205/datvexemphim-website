@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Quản lý doanh thu</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🎬</div>
+            <div>
+                <h2>Admin Panel</h2>
+                <span>Quản lý web đặt vé</span>
+            </div>
+        </div>
+
+        <nav class="dashboard-menu">
+            <a href="/admin" class="menu-card">
+                <span class="menu-icon">📊</span>
+                <span class="menu-title">Trang tổng quan</span>
+            </a>
+            <a href="/admin/movies" class="menu-card">
+                <span class="menu-icon">🎬</span>
+                <span class="menu-title">Quản lý phim</span>
+            </a>
+            <a href="/admin/tickets" class="menu-card">
+                <span class="menu-icon">🎟</span>
+                <span class="menu-title">Quản lý vé</span>
+            </a>
+            <a href="/admin/users" class="menu-card">
+                <span class="menu-icon">👤</span>
+                <span class="menu-title">Quản lý người dùng</span>
+            </a>
+            <a href="/admin/revenue" class="menu-card active">
+                <span class="menu-icon">🕒</span>
+                <span class="menu-title">Quản lý suất chiếu</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Đăng nhập với quyền:</p>
+            <div class="footer-admin">
+                <strong>ADMIN</strong>
+                <a href="/logout" class="btn-logout">Thoát</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="page-header">
+            <div>
+                <h1>🕒 Quản lý suất chiếu</h1>
+                <p class="page-description">Tạo và quản lý các suất chiếu theo phim, phòng và thời gian.</p>
+            </div>
+        </div>
+
+        <section class="page-panel stats-panel">
+            <div class="stats-card">
+                <div class="stats-label">Tổng suất chiếu</div>
+                <div class="stats-value" th:text="${totalShowtimes}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Suất chiếu hôm nay</div>
+                <div class="stats-value" th:text="${todayShowtimes}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Suất chiếu sắp tới</div>
+                <div class="stats-value" th:text="${upcomingShowtimes}">0</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-label">Phim có suất</div>
+                <div class="stats-value" th:text="${movieCount}">0</div>
+            </div>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Bộ lọc suất chiếu</div>
+            <form method="get" class="admin-filter">
+                <select name="movieId">
+                    <option value="">Tất cả phim</option>
+                    <option th:each="m : ${movies}"
+                            th:value="${m.maphim}"
+                            th:text="${m.tenphim}"
+                            th:selected="${selectedMovieId != null and selectedMovieId == m.maphim}"></option>
+                </select>
+                <input type="date" name="date" th:value="${selectedDate}" />
+                <button type="submit" class="btn-active">Lọc</button>
+                <a href="/admin/revenue" class="btn-outline">Xóa lọc</a>
+            </form>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Thêm suất chiếu mới</div>
+            <form method="post" action="/admin/revenue/save" class="showtime-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Phim</label>
+                        <select name="maphim" required>
+                            <option value="">Chọn phim</option>
+                            <option th:each="m : ${movies}"
+                                    th:value="${m.maphim}"
+                                    th:text="${m.tenphim}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phòng chiếu</label>
+                        <select name="maphong" required>
+                            <option value="">Chọn phòng</option>
+                            <option th:each="room : ${rooms}"
+                                    th:value="${room.maphong}"
+                                    th:text="${room.tenphong} + ' - ' + ${room.loaiphong}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Thời gian chiếu</label>
+                        <input type="datetime-local" name="datetime" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Giá vé</label>
+                        <input type="number" name="giaVe" step="1000" min="0" placeholder="200000" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Lưu suất chiếu</button>
+            </form>
+        </section>
+
+        <section class="page-panel">
+            <div class="panel-title">Danh sách suất chiếu</div>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Phim</th>
+                        <th>Phòng</th>
+                        <th>Giờ chiếu</th>
+                        <th>Trạng thái</th>
+                        <th>Giá vé</th>
+                        <th>Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="showtime : ${showtimes}">
+                        <td th:text="${showtime.masuat}"></td>
+                        <td th:text="${showtime.phim != null ? showtime.phim.tenphim : showtime.maphim}"></td>
+                        <td th:text="${showtime.phong != null ? showtime.phong.tenphong : showtime.maphong}"></td>
+                        <td th:text="${#temporals.format(showtime.thoigianChieu, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <span th:class="'status ' + (${showtime.thoigianChieu != null and showtime.thoigianChieu.isAfter(T(java.time.LocalDateTime).now())} ? 'UPCOMING' : 'PAST')"
+                                  th:text="${showtime.thoigianChieu != null and showtime.thoigianChieu.isAfter(T(java.time.LocalDateTime).now()) ? 'Sắp chiếu' : 'Đã qua'}"></span>
+                        </td>
+                        <td th:text="${#numbers.formatInteger(showtime.giaVe,0,'POINT')} + ' đ'"></td>
+                        <td>
+                            <a th:href="@{'/admin/revenue/delete'(id=${showtime.masuat})}" class="action-link">Xóa</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${showtimes.size() == 0}">
+                        <td colspan="7" class="empty-row">Không có suất chiếu nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

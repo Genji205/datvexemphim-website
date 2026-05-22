@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thanh toán</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+
+    <div class="checkout-wrapper">
+
+        <h2>Xác nhận đơn hàng</h2>
+
+        <div class="checkout-box">
+
+            <!-- 🔥 FORM BẮT BUỘC -->
+            <form action="/checkout/submit" method="post" class="checkout-form">
+
+                <!-- LEFT -->
+                <div>
+
+                    <div class="field">
+                        <label>Họ và tên</label>
+                        <input type="text" name="fullname"
+                               th:value="${user != null ? user.tenkh : ''}"
+                               th:readonly="${user != null}"/>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="field">
+                            <label>Email</label>
+                            <input type="email" name="email"
+                                   th:value="${user != null ? user.email : ''}"
+                                   th:readonly="${user != null}"/>
+                        </div>
+
+                        <div class="field">
+                            <label>Số điện thoại</label>
+                            <input type="text" name="phone"
+                                   th:value="${user != null ? user.sodt : ''}"/>
+                        </div>
+
+                    </div>
+
+                    <h3>Phương thức thanh toán</h3>
+
+                    <div class="payment-method">
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="COD" checked/>
+                            <span>Thanh toán tiền mặt</span>
+                        </label>
+
+                        <label class="radio-item">
+                            <input type="radio" name="pay" value="BANK"/>
+                            <span>Chuyển khoản</span>
+                        </label>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">
+                            Thanh toán
+                        </button>
+
+                        <a href="/cart" class="btn-outline">
+                            Quay lại giỏ hàng
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <!-- RIGHT -->
+            <div class="checkout-summary">
+
+                <h3>Chi tiết đơn hàng</h3>
+
+                <div th:each="it : ${cart}" class="summary-item">
+
+                    <img th:src="${it.poster}" width="60"/>
+
+                    <div>
+                        <p th:text="${it.movieTitle}"></p>
+                        <p th:text="'Ghế: ' + ${#strings.listJoin(it.seats, ', ')}"></p>
+                    </div>
+
+                    <div th:text="${#numbers.formatInteger(it.total,0,'POINT')} + ' đ'"></div>
+
+                </div>
+
+                <hr/>
+
+                <h3>
+                    Tổng:
+                    <span th:text="${#numbers.formatInteger(total,0,'POINT')} + ' đ'"></span>
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

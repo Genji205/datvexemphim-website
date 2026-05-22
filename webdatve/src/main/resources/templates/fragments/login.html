@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Đăng nhập - Rạp Phim Online</title>
+    <link rel="stylesheet" href="/style.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+    <style>
+        /* ===== LAYOUT ===== */
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0d0d1a;
+            background-image: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(229,9,20,0.12) 0%, transparent 70%);
+            font-family: 'Inter', sans-serif;
+        }
+        .login-box {
+            background: #13131f;
+            border: 1px solid #2a2a3d;
+            border-radius: 20px;
+            padding: 44px 40px;
+            width: 420px;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Nút X đóng */
+        .close-btn {
+            position: absolute; top: 16px; right: 20px;
+            background: none; border: none; color: #666;
+            font-size: 22px; cursor: pointer; transition: color 0.2s;
+        }
+        .close-btn:hover { color: #e50914; }
+
+        /* Tiêu đề */
+        h2 {
+            font-size: 26px; font-weight: 800;
+            background: linear-gradient(135deg, #e50914, #ff6b6b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 6px;
+        }
+        .sub { color: #888; font-size: 13px; margin-bottom: 24px; }
+
+        /* ===== FLOATING LABEL INPUT ===== */
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group input {
+            width: 100%; padding: 16px 14px 8px;
+            background: #1a1a2e; border: 1.5px solid #2a2a3d;
+            border-radius: 10px; color: white; font-size: 15px;
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        .input-group label {
+            position: absolute; top: 50%; left: 14px;
+            transform: translateY(-50%); color: #666;
+            font-size: 14px; pointer-events: none; transition: all 0.2s ease;
+        }
+        .input-group input:focus,
+        .input-group input:not(:placeholder-shown) {
+            border-color: #e50914;
+            box-shadow: 0 0 0 3px rgba(229,9,20,0.15);
+        }
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label {
+            top: 10px; font-size: 11px; color: #e50914;
+        }
+        .input-group input::placeholder { color: transparent; }
+
+        /* ===== OPTIONS ===== */
+        .options {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 24px;
+            font-size: 13px; color: #888;
+        }
+        .options a { color: #e50914; text-decoration: none; }
+        .options a:hover { text-decoration: underline; }
+        .options input[type="checkbox"] { accent-color: #e50914; margin-right: 6px; }
+
+        /* ===== NÚT ĐĂNG NHẬP ===== */
+        .btn-loginT {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #e50914, #8b0000);
+            color: white; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 700; cursor: pointer;
+            letter-spacing: 1px; transition: all 0.3s ease; margin-bottom: 20px;
+        }
+        .btn-loginT:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(229,9,20,0.4); }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 14px; color: #444; font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: #2a2a3d;
+        }
+
+        /* ===== SOCIAL BUTTONS CONTAINER ===== */
+        .social { display: flex; gap: 10px; margin-bottom: 20px; }
+
+        /* Style chung cho nút social */
+        .btn-social {
+            flex: 1; padding: 11px 8px;
+            border: none; border-radius: 10px;
+            color: white; font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .btn-social:disabled {
+            opacity: 0.65; cursor: not-allowed; transform: none !important;
+            box-shadow: none !important;
+        }
+        /* Facebook - xanh dương */
+        .btn-facebook { background: #1877F2; }
+        .btn-facebook:not(:disabled):hover {
+            background: #166FE5; transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(24,119,242,0.4);
+        }
+        /* Google - trắng có chữ tối */
+        .btn-google {
+            background: #ffffff; color: #3c4043;
+            border: 1.5px solid #dadce0;
+        }
+        .btn-google:not(:disabled):hover {
+            background: #f8f9fa; transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* SVG icon */
+        .social-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* ===== STATUS MESSAGE (lỗi / info) ===== */
+        .status-msg {
+            border-radius: 8px; padding: 10px 14px;
+            font-size: 13px; margin-bottom: 14px; display: none;
+        }
+        .status-msg.info {
+            background: rgba(24,119,242,0.1); border: 1px solid #1877F2; color: #60a5fa;
+        }
+        .status-msg.error {
+            background: rgba(229,9,20,0.1); border: 1px solid #e50914; color: #ff6b6b;
+        }
+        .status-msg.success {
+            background: rgba(34,197,94,0.1); border: 1px solid #22c55e; color: #4ade80;
+        }
+
+        /* Lỗi server (Thymeleaf) */
+        .error-server {
+            background: rgba(229,9,20,0.1); border: 1px solid #e50914;
+            border-radius: 8px; padding: 10px 14px; color: #ff6b6b;
+            font-size: 13px; margin-bottom: 16px; animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        /* Link đăng ký */
+        .register { text-align: center; font-size: 13px; color: #666; }
+        .register a { color: #e50914; text-decoration: none; font-weight: 600; }
+        .register a:hover { text-decoration: underline; }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block; width: 14px; height: 14px;
+            border: 2px solid rgba(255,255,255,0.35);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 0.7s linear infinite; flex-shrink: 0;
+        }
+        .btn-google .spinner { border-top-color: #3c4043; border-color: rgba(0,0,0,0.15); border-top-color: #3c4043; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<!--
+    ╔══════════════════════════════════════════════════╗
+    ║  FACEBOOK JS SDK - Load bất đồng bộ             ║
+    ╚══════════════════════════════════════════════════╝
+-->
+<div id="fb-root"></div>
+<script th:inline="javascript">
+    window.fbAsyncInit = function() {
+        FB.init({
+            appId   : [[${fbAppId}]], // Lấy từ application.properties
+            cookie  : true,
+            xfbml   : true,
+            version : 'v19.0'
+        });
+        console.log('✅ Facebook SDK đã sẵn sàng với App ID:', [[${fbAppId}]]);
+    };
+    (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id;
+        js.src = "https://connect.facebook.net/vi_VN/sdk.js";
+        fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+</script>
+
+<!--
+    ╔══════════════════════════════════════════════════╗
+    ║  GOOGLE IDENTITY SERVICES SDK                   ║
+    ╚══════════════════════════════════════════════════╝
+-->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script th:inline="javascript">
+    const GOOGLE_CLIENT_ID = [[${googleClientId}]]; // Lấy từ application.properties
+</script>
+
+<div class="login-wrapper">
+    <div class="login-box">
+
+        <button class="close-btn" onclick="window.location.href='/'">&#x2715;</button>
+        <h2>ĐĂNG NHẬP</h2>
+        <p class="sub">🎬 Chào mừng bạn quay lại Rạp Phim Online</p>
+
+        <!-- Lỗi từ server (sai mật khẩu, v.v.) -->
+        <p th:if="${error}" class="error-server" th:text="${error}"></p>
+
+        <!-- Thông báo trạng thái OAuth (JS điều khiển) -->
+        <div class="status-msg" id="statusMsg"></div>
+
+        <form method="post" action="/login">
+
+            <div class="input-group">
+                <input type="email" name="email" id="email" placeholder="email" required/>
+                <label for="email">📧 Email</label>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" id="password" placeholder="password" required/>
+                <label for="password">🔒 Mật khẩu</label>
+            </div>
+
+            <div class="options">
+                <label><input type="checkbox"/> Ghi nhớ đăng nhập</label>
+                <a href="#">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-loginT">🚀 ĐĂNG NHẬP</button>
+
+            <div class="divider">hoặc đăng nhập với</div>
+
+            <!--
+                ═══════════════════════════════════════════════
+                NÚT FACEBOOK + GOOGLE
+                - Có timeout 20s: nếu popup không mở → tự reset
+                - Kiểm tra SDK có sẵn sàng không trước khi gọi
+                ═══════════════════════════════════════════════
+            -->
+            <div class="social">
+
+                <!-- Nút đăng nhập Facebook -->
+                <button type="button" class="btn-social btn-facebook"
+                        id="btnFacebook" onclick="loginWithFacebook()">
+                    <!-- Facebook icon SVG -->
+                    <svg class="social-icon" viewBox="0 0 24 24" fill="white">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                    Facebook
+                </button>
+
+                <!-- Nút đăng nhập Google -->
+                <button type="button" class="btn-social btn-google"
+                        id="btnGoogle" onclick="loginWithGoogle()">
+                    <!-- Google icon SVG chính thức (4 màu) -->
+                    <svg class="social-icon" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Google
+                </button>
+
+            </div>
+
+            <p class="register">
+                Chưa có tài khoản? <a href="/register">Đăng ký ngay</a>
+            </p>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // ════════════════════════════════════════════════════════
+    //  TIỆN ÍCH DÙNG CHUNG
+    // ════════════════════════════════════════════════════════
+
+    /** Hiện thông báo trạng thái bên dưới tiêu đề */
+    function showStatus(msg, type /* 'info' | 'error' | 'success' */) {
+        const el = document.getElementById('statusMsg');
+        el.textContent = msg;
+        el.className = 'status-msg ' + type;
+        el.style.display = 'block';
+    }
+
+    /** Ẩn thông báo trạng thái */
+    function hideStatus() {
+        document.getElementById('statusMsg').style.display = 'none';
+    }
+
+    /** Gửi accessToken lên server, xử lý redirect hoặc lỗi */
+    function sendTokenToServer(endpoint, accessToken, btnId, resetFn) {
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accessToken: accessToken })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showStatus('✅ Đăng nhập thành công! Đang chuyển trang...', 'success');
+                setTimeout(() => window.location.href = (data.redirect || '/'), 600);
+            } else {
+                showStatus(data.message || '❌ Đăng nhập thất bại. Vui lòng thử lại.', 'error');
+                resetFn(document.getElementById(btnId));
+            }
+        })
+        .catch(() => {
+            showStatus('❌ Không thể kết nối server. Vui lòng kiểm tra mạng.', 'error');
+            resetFn(document.getElementById(btnId));
+        });
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  ĐĂNG NHẬP BẰNG FACEBOOK
+    // ════════════════════════════════════════════════════════
+
+    /** Nội dung gốc của nút Facebook (để reset lại) */
+    const FB_BTN_HTML = `
+        <svg class="social-icon" viewBox="0 0 24 24" fill="white">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg> Facebook`;
+
+    function resetFbBtn(btn) {
+        btn.disabled = false;
+        btn.innerHTML = FB_BTN_HTML;
+    }
+
+    function loginWithFacebook() {
+        const btn = document.getElementById('btnFacebook');
+
+        // Kiểm tra Facebook SDK đã load chưa
+        if (typeof FB === 'undefined' || typeof FB.login !== 'function') {
+            showStatus('⚠️ Facebook SDK chưa tải. Vui lòng refresh trang và thử lại.', 'error');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Đang mở Facebook...';
+        hideStatus();
+
+        // Timeout 20 giây: nếu popup không phản hồi → reset nút
+        // (xảy ra khi popup bị browser chặn hoặc App ID chưa hợp lệ)
+        const safetyTimer = setTimeout(() => {
+            if (btn.disabled) {
+                resetFbBtn(btn);
+                showStatus('⏱️ Popup Facebook không phản hồi. Kiểm tra App ID hoặc bật popup trong trình duyệt.', 'error');
+            }
+        }, 20000);
+
+        // Mở popup đăng nhập Facebook, yêu cầu quyền email
+        FB.login(function(response) {
+            clearTimeout(safetyTimer); // Hủy timer khi có phản hồi
+
+            if (response.authResponse) {
+                btn.innerHTML = '<span class="spinner"></span> Đang xác thực...';
+                showStatus('⏳ Đang xác thực tài khoản Facebook...', 'info');
+                sendTokenToServer('/auth/facebook', response.authResponse.accessToken, 'btnFacebook', resetFbBtn);
+            } else {
+                // User đóng popup hoặc từ chối → reset về bình thường
+                resetFbBtn(btn);
+                hideStatus();
+            }
+        });
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  ĐĂNG NHẬP BẰNG GOOGLE
+    // ════════════════════════════════════════════════════════
+
+    const GOOGLE_BTN_HTML = `
+        <svg class="social-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg> Google`;
+
+    function resetGoogleBtn(btn) {
+        btn.disabled = false;
+        btn.innerHTML = GOOGLE_BTN_HTML;
+    }
+
+    function loginWithGoogle() {
+        const btn = document.getElementById('btnGoogle');
+
+        // Kiểm tra Google SDK đã load chưa
+        if (typeof google === 'undefined' || !google.accounts) {
+            showStatus('⚠️ Google SDK chưa tải. Vui lòng refresh trang và thử lại.', 'error');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Đang mở Google...';
+        hideStatus();
+
+        // Timeout 25 giây an toàn
+        const safetyTimer = setTimeout(() => {
+            if (btn.disabled) {
+                resetGoogleBtn(btn);
+                showStatus('⏱️ Google OAuth không phản hồi. Kiểm tra Client ID hoặc bật popup.', 'error');
+            }
+        }, 25000);
+
+        // Khởi tạo Google OAuth2 Token Client
+        // scope 'email profile': lấy email và thông tin cơ bản
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID, // Đã lấy từ model qua script ở đầutemplate
+            scope: 'email profile',
+            callback: function(response) {
+                clearTimeout(safetyTimer);
+
+                if (response.error) {
+                    // User đóng popup hoặc lỗi OAuth
+                    resetGoogleBtn(btn);
+                    if (response.error !== 'access_denied') {
+                        showStatus('❌ Lỗi Google OAuth: ' + response.error, 'error');
+                    } else {
+                        hideStatus();
+                    }
+                    return;
+                }
+
+                // Có access_token → gửi lên server xác minh
+                btn.innerHTML = '<span class="spinner"></span> Đang xác thực...';
+                showStatus('⏳ Đang xác thực tài khoản Google...', 'info');
+                sendTokenToServer('/auth/google', response.access_token, 'btnGoogle', resetGoogleBtn);
+            }
+        });
+
+        // Mở popup chọn tài khoản Google
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+    }
+</script>
+
+</body>
+</html>

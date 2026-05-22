@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🎬</div>
+            <div>
+                <h2>Admin Panel</h2>
+                <span>Quản lý web đặt vé</span>
+            </div>
+        </div>
+
+        <nav class="dashboard-menu">
+            <a href="/admin" class="menu-card active">
+                <span class="menu-icon">📊</span>
+                <span class="menu-title">Trang tổng quan</span>
+            </a>
+            <a href="/admin/movies" class="menu-card">
+                <span class="menu-icon">🎬</span>
+                <span class="menu-title">Quản lý phim</span>
+            </a>
+            <a href="/admin/tickets" class="menu-card">
+                <span class="menu-icon">🎟</span>
+                <span class="menu-title">Quản lý vé</span>
+            </a>
+            <a href="/admin/users" class="menu-card">
+                <span class="menu-icon">👤</span>
+                <span class="menu-title">Quản lý người dùng</span>
+            </a>
+            <a href="/admin/revenue" class="menu-card">
+                <span class="menu-icon">🕒</span>
+                <span class="menu-title">Quản lý suất chiếu</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Đăng nhập với quyền:</p>
+            <div class="footer-admin">
+                <strong>ADMIN</strong>
+                <a href="/logout" class="btn-logout">Thoát</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Xin chào <b th:text="${user.tenkh}"></b>, đây là trung tâm điều hành bán vé phim.</p>
+            </div>
+            <div class="topbar-actions">
+                <form method="get" action="/admin/export" style="display:inline; margin:0;">
+                    <input type="hidden" name="fromDate" th:value="${selectedFromDate}" />
+                    <input type="hidden" name="toDate" th:value="${selectedToDate}" />
+                    <button type="submit" class="btn-primary">Xuất báo cáo</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="dashboard-filter-panel">
+            <div class="filter-summary">
+                <div>
+                    <span>Phạm vi thống kê</span>
+                    <strong th:if="${filterActive}" th:text="${selectedFromDate} + ' → ' + ${selectedToDate}">01/01/2026 → 10/01/2026</strong>
+                    <strong th:if="${!filterActive}">7 ngày gần nhất</strong>
+                </div>
+                <small>Chọn ngày để xem doanh thu và đơn hàng theo khoảng.</small>
+            </div>
+
+            <form method="get" action="/admin" class="filter-form">
+                <div class="filter-field">
+                    <label for="fromDate">Từ ngày</label>
+                    <input type="date" id="fromDate" name="fromDate" th:value="${selectedFromDate}" />
+                </div>
+                <div class="filter-field">
+                    <label for="toDate">Đến ngày</label>
+                    <input type="date" id="toDate" name="toDate" th:value="${selectedToDate}" />
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-primary">Áp dụng</button>
+                    <a th:href="@{/admin(clear='true')}" class="btn-outline-alt">Xóa</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="dashboard-cards">
+            <article class="metric-card">
+                <div class="metric-title">
+                    <span class="metric-icon">🎬</span>
+                    <div>
+                        <h3>Phim đang chiếu</h3>
+                        <small>Tổng số phim mở bán</small>
+                    </div>
+                </div>
+                <p class="metric-value" th:text="${totalMovies}">8</p>
+            </article>
+            <article class="metric-card">
+                <div class="metric-title">
+                    <span class="metric-icon">🎟</span>
+                    <div>
+                        <h3>Vé bán</h3>
+                        <small>Số vé đã bán</small>
+                    </div>
+                </div>
+                <p class="metric-value" th:text="${totalTickets}">20</p>
+            </article>
+            <article class="metric-card">
+                <div class="metric-title">
+                    <span class="metric-icon">👤</span>
+                    <div>
+                        <h3>Người dùng</h3>
+                        <small>Khách hàng đang hoạt động</small>
+                    </div>
+                </div>
+                <p class="metric-value" th:text="${totalUsers}">10</p>
+            </article>
+            <article class="metric-card highlight">
+                <div class="metric-title">
+                    <span class="metric-icon">💰</span>
+                    <div>
+                        <h3>Doanh thu</h3>
+                        <small>Doanh thu thành công</small>
+                    </div>
+                </div>
+                <p class="metric-value" th:text="${#numbers.formatInteger(totalRevenue,0,'POINT')} + ' đ'">1.000.000 đ</p>
+            </article>
+        </section>
+
+        <section class="dashboard-analytics">
+            <div class="panel chart-panel">
+                <div class="panel-header">
+                    <h3>Biểu đồ doanh thu</h3>
+                    <span class="panel-note" th:if="${filterActive}">Đã lọc theo khoảng ngày</span>
+                    <span class="panel-note" th:if="${!filterActive}">Hiển thị 7 ngày gần nhất</span>
+                </div>
+                <div class="chart-visual" th:if="${chartData != null && chartData.size() > 0}">
+                    <div class="chart-grid">
+                        <div class="chart-bar" th:each="point, iterStat : ${chartData}">
+                            <div class="bar-value" th:text="${point[1] == null ? '0 đ' : #numbers.formatInteger(point[1],0,'POINT') + ' đ'}"></div>
+                            <div class="bar-frame">
+                                <div class="bar-fill" th:style="'height:' + ${chartHeights[iterStat.index]} + '%'" ></div>
+                            </div>
+                            <div class="bar-label" th:text="${#temporals.format(point[0], 'dd/MM')}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-empty" th:if="${chartData == null || chartData.size() == 0}">
+                    Không có dữ liệu doanh thu.
+                </div>
+            </div>
+            <div class="panel quick-panel">
+                <div class="panel-header">
+                    <h3>Chỉ số vận hành</h3>
+                </div>
+                <ul class="quick-stats">
+                    <li>
+                        <span>Đơn hàng thành công</span>
+                        <strong th:text="${successfulOrders}">20</strong>
+                    </li>
+                    <li>
+                        <span>Doanh thu trung bình/ngày</span>
+                        <strong th:text="${#numbers.formatInteger(averageRevenuePerDay,0,'POINT')} + ' đ'">...</strong>
+                    </li>
+                    <li>
+                        <span>Khách hàng mới</span>
+                        <strong th:text="${newCustomers}">5</strong>
+                    </li>
+                    <li>
+                        <span>Đơn hàng chờ xử lý</span>
+                        <strong th:text="${pendingOrders}">2</strong>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="dashboard-transactions">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Chi tiết đơn hàng</h3>
+                </div>
+                <div class="transaction-table-wrapper">
+                    <table class="admin-table dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Khách hàng</th>
+                                <th>Phim</th>
+                                <th>Tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${dashboardBills}">
+                                <td th:text="${b[0]}"></td>
+                                <td th:text="${b[1]}"></td>
+                                <td th:text="${b[2]}"></td>
+                                <td th:text="${#numbers.formatInteger(b[3],0,'POINT')} + ' đ'"></td>
+                                <td><span th:class="'status ' + ${b[4]}" th:text="${b[4]}"></span></td>
+                                <td th:text="${#temporals.format(b[5], 'dd/MM/yyyy HH:mm')}"></td>
+                            </tr>
+                            <tr th:if="${dashboardBills.size() == 0}">
+                                <td colspan="6" class="empty-row">Không có đơn hàng trong khoảng thời gian này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

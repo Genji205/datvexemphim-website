@@ -1,0 +1,26 @@
+<div th:fragment="product(p, size)">
+
+    <div class="product">
+
+        <div class="image-wrap">
+
+            <img th:src="@{'/images/' + ${p.poster}}">
+
+            <!-- OVERLAY -->
+            <div class="overlay">
+
+                <button class="btn-outline-white"
+                        th:onclick="'window.location.href=\'/movies/detail/' + ${p.maphim} + '\''">
+                    CHI TIẾT
+                </button>
+
+            </div>
+
+        </div>
+
+        <h3 th:text="${p.tenphim}"></h3>
+        <p class="genre">Action / Sci-Fi</p>
+
+    </div>
+
+</div>

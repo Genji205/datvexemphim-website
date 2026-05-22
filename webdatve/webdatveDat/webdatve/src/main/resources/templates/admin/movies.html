@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý phim</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div class="admin-container">
+    <a href="/admin" class="btn-outline back-btn">
+        ←
+    </a>
+
+    <h1>🎬 QUẢN LÝ PHIM</h1>
+
+    <!-- FORM -->
+    <form th:action="@{/admin/movies/add}" method="post" class="admin-form">
+
+        <input type="hidden" name="maphim" th:value="${phim.maphim}"/>
+
+        <input name="tenphim" placeholder="Tên phim" th:value="${phim.tenphim}" required/>
+
+        <input name="poster" placeholder="Link poster" th:value="${phim.poster}"/>
+
+        <input name="thoiluong" type="number" th:value="${phim.thoiluong}" required placeholder="Thời lượng"/>
+
+        <!-- 🔥 THỂ LOẠI -->
+        <select name="maloai" required>
+            <option value="">-- Chọn thể loại --</option>
+            <option value="1" th:selected="${phim.maloai == 1}">Hành động</option>
+            <option value="2" th:selected="${phim.maloai == 2}">Tình cảm</option>
+            <option value="3" th:selected="${phim.maloai == 3}">Khoa Học Viễn Tưởng</option>
+            <option value="3" th:selected="${phim.maloai == 4}">Kinh dị</option>
+        </select>
+
+        <!-- 🔥 BOOLEAN -->
+        <select name="trangthai">
+            <option value="true" th:selected="${phim.trangthai == true}">Đang chiếu</option>
+            <option value="false" th:selected="${phim.trangthai == false}">Sắp chiếu</option>
+        </select>
+
+        <div class="form-actions">
+            <button class="btn-primary">Lưu phim</button>
+        </div>
+
+    </form>
+
+    <!-- TABLE -->
+    <table class="admin-table">
+
+        <tr>
+            <th>ID</th>
+            <th>Poster</th>
+            <th>Tên phim</th>
+            <th>Thời lượng</th>
+            <th>Thể loại</th>
+            <th>Trạng thái</th>
+            <th>Action</th>
+        </tr>
+
+        <tr th:each="p : ${list}">
+            <td th:text="${p.maphim}"></td>
+
+            <td>
+                <img th:src="${p.poster}" width="60"/>
+            </td>
+
+            <td th:text="${p.tenphim}"></td>
+
+            <!-- 🔥 THỜI LƯỢNG -->
+            <td th:text="${p.thoiluong} + ' phút'"></td>
+
+            <!-- 🔥 MAP MALOAI -->
+            <td>
+                <span th:if="${p.maloai == 1}">Hành động</span>
+                <span th:if="${p.maloai == 2}">Tình cảm</span>
+                <span th:if="${p.maloai == 3}">Khoa Học Viễn Tưởng</span>
+                <span th:if="${p.maloai == 4}">Kinh dị</span>
+            </td>
+
+            <!-- 🔥 BOOLEAN -->
+            <td>
+                <span th:if="${p.trangthai}" style="color:#4caf50">Đang chiếu</span>
+                <span th:if="${!p.trangthai}" style="color:#ffc107">Sắp chiếu</span>
+            </td>
+
+            <td>
+                <a th:href="@{'/admin/movies/edit/' + ${p.maphim}}" class="btn-outline">Sửa</a>
+                <a th:href="@{'/admin/movies/delete/' + ${p.maphim}}" class="btn-delete">Xóa</a>
+            </td>
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

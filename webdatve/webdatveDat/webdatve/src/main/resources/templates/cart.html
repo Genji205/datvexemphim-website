@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Giỏ vé</title>
+    <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+<main>
+
+<section class="cart-page">
+    <div class="cart-box">
+
+        <h2><span></span> GIỎ VÉ CỦA BẠN</h2>
+
+        <!-- HEADER -->
+        <div class="cart-header">
+            <div>PHIM</div>
+            <div>THÔNG TIN SUẤT CHIẾU</div>
+            <div>GHẾ NGỒI</div>
+            <div class="price">THÀNH TIỀN</div>
+            <div></div>
+        </div>
+
+        <!-- ITEM -->
+        <div class="cart-item" th:each="it, iter : ${cart}">
+
+            <!-- PHIM -->
+            <div class="movie-col">
+                <img th:src="${it.poster}"/>
+                <span th:text="${it.movieTitle}"></span>
+            </div>
+
+            <!-- INFO -->
+            <div class="info-col">
+                <p><b>Rạp:</b> <span th:text="${it.cinema}"></span></p>
+                <p><b>Phòng:</b> <span th:text="${it.room}"></span></p>
+                <p><b>Suất chiếu:</b> <span th:text="${it.time}"></span></p>
+            </div>
+
+            <!-- GHẾ -->
+            <div class="seat-col">
+                <span class="seat"
+                      th:each="s : ${it.seats}"
+                      th:text="${s}"></span>
+            </div>
+
+            <!-- PRICE -->
+            <div class="price-col"
+                 th:text="${#numbers.formatInteger(it.total,0,'POINT')} + ' VNĐ'">
+            </div>
+
+            <!-- DELETE -->
+            <div class="action-col">
+                <a th:href="@{/cart/remove(index=${iter.index})}">
+                    🗑
+                </a>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="cart-footer">
+
+            <div class="total">
+                TỔNG CỘNG:
+                <span th:text="${#numbers.formatInteger(totalCost,0,'POINT')} + ' VNĐ'"></span>
+            </div>
+
+            <a href="/checkout" class="btn-primary">THANH TOÁN</a>
+
+        </div>
+
+    </div>
+</section>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

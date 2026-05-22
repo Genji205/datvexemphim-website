@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- BACK -->
+
+        <a href="/" class="btn-outline back-btn">← Về trang chủ</a>
+
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <h1>🎬 ADMIN DASHBOARD</h1>
+        <p>Xin chào <b th:text="${user.tenkh}"></b></p>
+    </div>
+
+    <!-- 🔥 STATS -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>🎬 Phim</h3>
+            <p th:text="${totalMovies}">8</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>🎟 Vé</h3>
+            <p th:text="${totalTickets}">20</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>👤 User</h3>
+            <p th:text="${totalUsers}">10</p>
+        </div>
+
+        <div class="stat-card highlight">
+            <h3>💰 Doanh thu</h3>
+            <p th:text="${#numbers.formatInteger(totalRevenue,0,'POINT')} + ' đ'"></p>
+        </div>
+
+    </div>
+
+    <!-- MENU -->
+    <div class="dashboard-menu">
+
+        <a href="/admin/movies" class="menu-card">
+            🎬 Quản lý phim
+        </a>
+
+        <a href="/admin/tickets" class="menu-card">
+            🎟 Quản lý vé
+        </a>
+
+        <a href="/admin/users" class="menu-card">
+            👤 Quản lý người dùng
+        </a>
+
+        <a href="/admin/revenue" class="menu-card">
+            💰 Quản lý doanh thu
+        </a>
+
+    </div>
+
+
+
+</div>
+
+</body>
+</html>

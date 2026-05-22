@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Phim</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main>
+
+    <!-- HERO -->
+    <div class="movie-hero">
+        <div class="hero-content">
+            <h1>PHIM HOT TẠI RẠP</h1>
+            <p>Lựa chọn bộ phim yêu thích của bạn...</p>
+
+            <div class="movie-filter">
+                <button id="btnDang" class="btn-active" onclick="showDang()">PHIM ĐANG CHIẾU</button>
+                <button id="btnSap" class="btn-outline" onclick="showSap()">PHIM SẮP CHIẾU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔍 SEARCH RESULT -->
+    <div th:if="${param.keyword != null}">
+        <h2 style="text-align:center;margin:30px 0">
+            Kết quả cho: <span th:text="${param.keyword}"></span>
+        </h2>
+
+        <div class="product-list">
+            <div th:each="p : ${products}">
+                <div th:replace="~{fragments/product :: product(${p}, 'normal')}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🎬 NORMAL VIEW -->
+    <div class="movie-container" th:if="${param.keyword == null}">
+
+        <div id="dangChieuList" class="product-list">
+            <div th:each="p : ${dangChieu}">
+                <div th:replace="~{fragments/product :: product(${p}, 'normal')}"></div>
+            </div>
+        </div>
+
+        <div id="sapChieuList" class="product-list" style="display:none;">
+            <div th:each="p : ${sapChieu}">
+                <div th:replace="~{fragments/product :: product(${p}, 'normal')}"></div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    function showDang(){
+        document.getElementById("dangChieuList").style.display = "grid";
+        document.getElementById("sapChieuList").style.display = "none";
+
+        btnDang.className = "btn-active";
+        btnSap.className = "btn-outline";
+    }
+
+    function showSap(){
+        document.getElementById("dangChieuList").style.display = "none";
+        document.getElementById("sapChieuList").style.display = "grid";
+
+        btnDang.className = "btn-outline";
+        btnSap.className = "btn-active";
+    }
+</script>
+
+</body>
+</html>

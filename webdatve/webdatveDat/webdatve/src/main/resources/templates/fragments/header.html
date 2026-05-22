@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="hero" th:fragment="header">
+    <div class="navbar">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <a th:href="@{/}" class="logo-link">
+                CINEMA<span class="dot">.</span>
+            </a>
+        </div>
+
+        <!-- MENU -->
+        <nav>
+            <a th:href="@{/}">TRANG CHỦ</a>
+            <a th:href="@{/movies}">PHIM</a>
+            <a th:href="@{#}">VỀ CHÚNG TÔI</a>
+            <a th:href="@{#}">LIÊN HỆ</a>
+        </nav>
+
+        <!-- SEARCH -->
+        <div class="header-right">
+
+            <form action="/movies" method="get">
+                <div class="header-search">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm phim..."/>
+                    <button class="search-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- CHƯA LOGIN -->
+            <div th:if="${session.user == null}" class="auth-area">
+                <button onclick="window.location.href='/login'" class="btn-login">
+                    Đăng nhập
+                </button>
+                <button onclick="window.location.href='/register'" class="btn-register">
+                    Đăng ký
+                </button>
+            </div>
+
+            <!-- ĐÃ LOGIN -->
+            <!-- USER -->
+            <div th:if="${session.user != null}" class="auth-area user-box">
+
+                <span class="username">
+                    👋 <span th:text="${session.user.tenkh}"></span>
+                </span>
+
+                <!-- ADMIN -->
+                <a th:if="${session.user.role == 'ADMIN'}"
+                   href="/admin"
+                   class="btn-admin">
+                    Admin
+                </a>
+
+                <a href="/logout" class="btn-logout">Đăng xuất</a>
+
+            </div>
+            <div class="cart-icon">
+                <a th:href="@{/cart}" class="cart-link">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</header>
+<script src="/modal.js"></script>
+</body>
+</html>
